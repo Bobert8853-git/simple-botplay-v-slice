@@ -1,0 +1,13 @@
+{
+    "title": "Simple Botplay V-Slice",
+    "description": "Simple Botplay options for Friday Night Funkin' Base Game/V-Slice",
+    "contributors": [
+    {
+      "name": "Bobert8853",
+      "role": "Programmer"
+    }
+  ],
+    "api_version": "0.8.6",
+    "mod_version": "1.0.3",
+    "license": "CC BY 4.0,MIT"
+}

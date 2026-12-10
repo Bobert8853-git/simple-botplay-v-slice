@@ -1,0 +1,29 @@
+import funkin.modding.module.Module;
+import funkin.modding.events.ScriptEvent;
+import funkin.save.Save;
+
+class SBInit extends Module
+{
+  public function new()
+  {
+    super('SBInit', 1);
+  }
+
+  override function onCreate(event:ScriptEvent)
+  {
+    super.onCreate(event);
+    
+    if (Save.instance.modOptions.get("sb-botplayOption") == null && Save.instance.modOptions.get("sb-showcaseOption") == null) {
+        setDefault("sb-botplayOption", false);
+        setDefault("sb-showcaseOption", false);
+        setDefault("sb-greenModeOption", false);
+        setDefault("sb-noNotesOption", false);
+    }
+  }
+
+  function setDefault(key:String, value:Dynamic)
+  {
+    if (!Save.instance.modOptions.exists(key))
+      Save.instance.modOptions.set(key, value);
+  }
+}

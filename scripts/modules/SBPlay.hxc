@@ -1,0 +1,82 @@
+import funkin.modding.module.Module;
+import funkin.modding.module.ScriptedModule;
+import funkin.modding.events.ScriptEvent;
+import funkin.modding.events.CountdownScriptEvent;
+import funkin.play.PlayState;
+import funkin.save.Save;
+
+class SBPlay extends Module
+{
+  public function new()
+  {
+    super('SBPlay', 1000, {state: PlayState});
+  }
+
+  function showcaseOn():Bool
+  {
+    var botplay:Bool = Save.instance.modOptions.get("sb-botplayOption") ?? false;
+    var showcase:Bool = Save.instance.modOptions.get("sb-showcaseOption") ?? false;
+    return showcase && botplay;
+  }
+
+  function applyHud()
+  {
+    var ps = PlayState.instance;
+    if (ps == null || ps.camHUD == null) return;
+    ps.camHUD.visible = !showcaseOn();
+  }
+
+  override function onStateChangeEnd(event:StateChangeScriptEvent)
+  {
+    super.onStateChangeEnd(event);
+    if (!Std.isOfType(event.targetState, PlayState)) return;
+    applyHud();
+  }
+
+  override function onSongLoaded(event:SongLoadScriptEvent)
+  {
+    super.onSongLoaded(event);
+    PlayState.instance.isBotPlayMode = Save.instance.modOptions.get("sb-botplayOption") ?? false;
+    applyHud();
+
+    if (Save.instance.modOptions.get("sb-greenModeOption")) {
+      PlayState.instance.camGame.color = 0x00FF00;
+      PlayState.instance.camHUD.color = 0x00FF00;
+      PlayState.instance.camPause.color = 0x00FF00;
+      PlayState.instance.camCutouts.color = 0x00FF00;
+      PlayState.instance.camCutscene.color = 0x00FF00;
+      PlayState.instance.camSubtitles.color = 0x00FF00;
+    }
+  }
+
+  override function onUpdate(event:UpdateScriptEvent)
+  {
+    super.onUpdate(event);
+    applyHud();
+  }
+
+  override function onNoteIncoming(event:NoteScriptEvent) {
+    super.onNoteIncoming(event);
+    
+    var trail = event.note.holdNoteSprite;
+
+    if (Save.instance.modOptions.get("sb-greenModeOption") && trail != null) {
+      trail.color = 0x00FF00;
+    }
+
+    if (Save.instance.modOptions.get("sb-noNotesOption")) {
+      event.note.alive = false;
+    }
+    if (Save.instance.modOptions.get("sb-noNotesOption") && trail != null) {
+      trail.alive = false;
+    }
+  }
+
+  override function onSongStart(event:ScriptEvent) {
+    super.onSongStart(event);
+
+    if (Save.instance.modOptions.get("sb-noNotesOption")) {
+      PlayState.instance.vocals.volume = 0;
+    }
+  }
+}
