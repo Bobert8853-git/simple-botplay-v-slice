@@ -39,8 +39,6 @@ class SBPlay extends Module {
     super.onSongLoaded(event);
     PlayState.instance.isBotPlayMode = Save.instance.modOptions.get("sb-botplayOption");
     PlayState.instance.playerStrumline.isPlayer = !Save.instance.modOptions.get("sb-botplayOption");
-    PlayState.instance.playerStrumline.isPlayer = !Save.instance.modOptions.get("sb-botplayOption");
-    PlayState.instance.playerStrumline.strumlineScale.set(PlayState.instance.playerStrumline.strumlineScale.x, PlayState.instance.playerStrumline.strumlineScale.y);
 
     if (Save.instance.modOptions.get("sb-greenModeOption")) {
       PlayState.instance.camGame.color = 0x00FF00;
@@ -70,8 +68,19 @@ class SBPlay extends Module {
 
   override function onNoteIncoming(event:NoteScriptEvent) {
     super.onNoteIncoming(event);
-    
+
     var trail = event.note.holdNoteSprite;
+    var strumline = PlayState.instance.playerStrumline;
+
+    if (FlxG.onMobile && !strumline.isPlayer && strumline.notes.members.indexOf(event.note) != -1) {
+      strumline.isPlayer = true;
+      var offset = strumline.getXPos(event.note.direction);
+      strumline.isPlayer = false;
+      offset -= strumline.getXPos(event.note.direction);
+
+      event.note.x += offset;
+      if (trail != null) trail.x += offset;
+    }
 
     if (Save.instance.modOptions.get("sb-greenModeOption") && trail != null) {
       trail.color = 0x00FF00;
