@@ -39,6 +39,8 @@ class SBPlay extends Module {
     super.onSongLoaded(event);
     PlayState.instance.isBotPlayMode = Save.instance.modOptions.get("sb-botplayOption");
     PlayState.instance.playerStrumline.isPlayer = !Save.instance.modOptions.get("sb-botplayOption");
+    PlayState.instance.playerStrumline.isPlayer = !Save.instance.modOptions.get("sb-botplayOption");
+    PlayState.instance.playerStrumline.strumlineScale.set(PlayState.instance.playerStrumline.strumlineScale.x, PlayState.instance.playerStrumline.strumlineScale.y);
 
     if (Save.instance.modOptions.get("sb-greenModeOption")) {
       PlayState.instance.camGame.color = 0x00FF00;
