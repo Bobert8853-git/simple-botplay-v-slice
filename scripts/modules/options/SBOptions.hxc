@@ -4,25 +4,18 @@ import funkin.ui.options.OptionsState;
 import funkin.ui.options.PreferencesMenu;
 import funkin.save.Save;
 
-class SBOptions extends Module
-{
+class SBOptions extends Module {
   public static var KEY_BOTPLAY:String = "sb-botplayOption";
   public static var KEY_SHOWCASE:String = "sb-showcaseOption";
+  public static var KEY_HIDEOTHERHUD:String = "sb-hideOtherHUDOption";
   public static var KEY_GREENMODE:String = "sb-greenModeOption";
   public static var KEY_NONOTES:String = "sb-noNotesOption";
   var PAGE:String = 'sb-options';
 
-  public function new()
-  {
+  public function new() {
     super('SBOptions', 1, {state: OptionsState});
-    if (!Save.instance.modOptions.exists(KEY_BOTPLAY))
-      Save.instance.modOptions.set(KEY_BOTPLAY, false);
-
-    if (!Save.instance.modOptions.exists(KEY_SHOWCASE))
-      Save.instance.modOptions.set(KEY_SHOWCASE, false);
   }
-  override function onStateChangeEnd(event:StateChangeScriptEvent)
-  {
+  override function onStateChangeEnd(event:StateChangeScriptEvent) {
     if (!Std.isOfType(event.targetState, OptionsState)) return;
     var codex = event.targetState.optionsCodex;
 
@@ -37,17 +30,22 @@ class SBOptions extends Module
       Save.instance.flush();
     }, Save.instance.modOptions.get(KEY_BOTPLAY));
 
-    page.createPrefItemCheckbox("Showcase Mode", "If enabled, hides the base HUD elements. This is practical if you want to showcase a mod without the HUD.\n(Note: Botplay must already be enabled for this to function,)", function(value:Bool):Void {
+    page.createPrefItemCheckbox("Showcase Mode", "If enabled, hides the base HUD elements. This is practical if you want to showcase a mod without the HUD.\n(Note: Botplay must already be enabled for this to function.)", function(value:Bool):Void {
       Save.instance.modOptions.set(KEY_SHOWCASE, value);
       Save.instance.flush();
     }, Save.instance.modOptions.get(KEY_SHOWCASE));
+    
+    page.createPrefItemCheckbox("Hide HealthBar and Score", "If checked, the healthbar and the score text will be hidden.\n(Note: Botplay must already be enabled for this to function.)", function(value:Bool):Void {
+      Save.instance.modOptions.set(KEY_HIDEOTHERHUD, value);
+      Save.instance.flush();
+    }, Save.instance.modOptions.get(KEY_HIDEOTHERHUD));
 
     page.createPrefItemCheckbox("Green Mode", "green.", function(value:Bool):Void {
       Save.instance.modOptions.set(KEY_GREENMODE, value);
       Save.instance.flush();
     }, Save.instance.modOptions.get(KEY_GREENMODE));
 
-    page.createPrefItemCheckbox("No Notes", "i ate them mb guys", function(value:Bool):Void {
+    page.createPrefItemCheckbox("Notes Begone", "i ate them mb guys (also the vocals too im fat as fuck auuughhghhaughuhhaoiughh)", function(value:Bool):Void {
       Save.instance.modOptions.set(KEY_NONOTES, value);
       Save.instance.flush();
     }, Save.instance.modOptions.get(KEY_NONOTES));
@@ -58,8 +56,7 @@ class SBOptions extends Module
     var top = codex.pages.get('options');
     var lag = top.items.getItem("LAG ADJUSTMENT") ?? null;
     var entry = top.createItem("SIMPLE BOTPLAY V-SLICE", () -> codex.switchPage(PAGE));
-    if (lag != null)
-    {
+    if (lag != null) {
       top.items.members.remove(entry);
       top.items.members.insert(top.items.members.indexOf(lag), entry);
     }
